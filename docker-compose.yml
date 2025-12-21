@@ -1,0 +1,30 @@
+name: ${PROJECT_NAME}
+
+services:
+  backend:
+    pull_policy: build
+    image: ${PROJECT_NAME}_backend
+    build:
+      context: backend
+      dockerfile: Dockerfile
+    env_file: .env
+    deploy:
+      replicas: 2
+    volumes:
+      - express_scalable_api:/backend/node_modules
+
+  reverse-proxy:
+    pull_policy: build
+    image: ${PROJECT_NAME}_nginx
+    container_name: ${NGINX_CONTAINER_NAME}
+    env_file: .env
+    build:
+      context: reverse-proxy
+      dockerfile: Dockerfile
+    ports:
+      - "${NGINX_PORT}:${NGINX_PORT}"
+    depends_on:
+      - backend
+
+volumes:
+  express_scalable_api:
